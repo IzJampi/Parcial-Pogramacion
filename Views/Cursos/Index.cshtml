@@ -1,0 +1,47 @@
+@model IEnumerable<Parcial_Pogramacion.Models.Curso>
+@if (!Model.Any())
+{ <h3>No hay cursos en la base de datos</h3>
+}
+
+<h2>Catálogo de Cursos</h2>
+
+<form method="get">
+    <input type="text" name="nombre" placeholder="Nombre" />
+
+```
+<input type="number" name="minCreditos" placeholder="Min Créditos" />
+<input type="number" name="maxCreditos" placeholder="Max Créditos" />
+
+<input type="datetime-local" name="inicio" />
+<input type="datetime-local" name="fin" />
+
+<button type="submit">Filtrar</button>
+```
+
+</form>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Créditos</th>
+            <th>Horario</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@c.Codigo</td>
+            <td>@c.Nombre</td>
+            <td>@c.Creditos</td>
+            <td>@c.HorarioInicio - @c.HorarioFin</td>
+            <td>
+                <a asp-action="Detalle" asp-route-id="@c.Id">Ver</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
