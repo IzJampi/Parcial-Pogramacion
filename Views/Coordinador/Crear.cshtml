@@ -1,0 +1,71 @@
+@model Parcial_Pogramacion.Models.Curso
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0">Crear Nuevo Curso</h4>
+        </div>
+
+        <div class="card-body">
+
+            <form method="post">
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Código</label>
+                        <input asp-for="Codigo" class="form-control" placeholder="Ej: INF-101" />
+                        <span asp-validation-for="Codigo" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Nombre</label>
+                        <input asp-for="Nombre" class="form-control" placeholder="Nombre del curso" />
+                        <span asp-validation-for="Nombre" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Créditos</label>
+                        <input asp-for="Creditos" class="form-control" />
+                        <span asp-validation-for="Creditos" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Cupo Máximo</label>
+                        <input asp-for="CupoMaximo" class="form-control" />
+                        <span asp-validation-for="CupoMaximo" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Inicio</label>
+                        <input asp-for="HorarioInicio" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="HorarioInicio" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Fin</label>
+                        <input asp-for="HorarioFin" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="HorarioFin" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Volver
+                    </a>
+
+                    <button type="submit" class="btn btn-success">
+                        Crear Curso
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
