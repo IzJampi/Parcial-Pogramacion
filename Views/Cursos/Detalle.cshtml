@@ -1,0 +1,84 @@
+@model Parcial_Pogramacion.Models.Curso
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">@Model.Nombre</h4>
+        </div>
+
+        <div class="card-body">
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["Error"]
+                </div>
+            }
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["Success"]
+                </div>
+            }
+
+            <div class="row mb-3">
+
+                <div class="col-md-4">
+                    <p class="mb-1 text-muted">Código</p>
+                    <h6>@Model.Codigo</h6>
+                </div>
+
+                <div class="col-md-4">
+                    <p class="mb-1 text-muted">Créditos</p>
+                    <span class="badge bg-info text-dark fs-6">
+                        @Model.Creditos
+                    </span>
+                </div>
+
+                <div class="col-md-4">
+                    <p class="mb-1 text-muted">Estado</p>
+                    @if (Model.Activo)
+                    {
+                        <span class="badge bg-success">Activo</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Inactivo</span>
+                    }
+                </div>
+
+            </div>
+
+            <div class="mb-4">
+                <p class="mb-1 text-muted">Horario</p>
+                <strong>
+                    @Model.HorarioInicio.ToString("dd/MM/yyyy HH:mm")
+                    -
+                    @Model.HorarioFin.ToString("HH:mm")
+                </strong>
+            </div>
+
+            <div class="d-flex justify-content-between">
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Volver
+                </a>
+
+                <form asp-action="Inscribirse" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <button type="submit" class="btn btn-primary">
+                        Inscribirse
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
