@@ -1,21 +1,28 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Parcial_Pogramacion.Data;
+using Parcial_Pogramacion.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 
 namespace Parcial_Pogramacion.Controllers
 {
+[Authorize]
 public class CursosController : Controller
 {
 private readonly ApplicationDbContext _context;
+private readonly UserManager<IdentityUser> _userManager;
 
-    public CursosController(ApplicationDbContext context)
+
+    public CursosController(ApplicationDbContext context, UserManager<IdentityUser> userManager)
     {
         _context = context;
+        _userManager = userManager;
     }
 
     public async Task<IActionResult> Index(string nombre, int? minCreditos, int? maxCreditos, DateTime? inicio, DateTime? fin)
     {
-        var query = _context.Cursos.AsQueryable();
+        var query = _context.Cursos.Where(c => c.Activo);
 
         if (!string.IsNullOrEmpty(nombre))
         {
@@ -57,6 +64,70 @@ private readonly ApplicationDbContext _context;
             return NotFound();
 
         return View(curso);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Inscribirse(int id)
+    {
+        var usuario = await _userManager.GetUserAsync(User);
+
+        if (usuario == null)
+        {
+            TempData["Error"] = "Debe iniciar sesión";
+            return RedirectToAction("Index");
+        }
+
+        var curso = await _context.Cursos.FirstOrDefaultAsync(c => c.Id == id);
+
+        if (curso == null)
+            return NotFound();
+
+        var inscritos = await _context.Matriculas
+            .CountAsync(m => m.CursoId == id && m.Estado != EstadoMatricula.Cancelada);
+
+        if (inscritos >= curso.CupoMaximo)
+        {
+            TempData["Error"] = "Cupo máximo alcanzado";
+            return RedirectToAction("Detalle", new { id });
+        }
+
+        var yaExiste = await _context.Matriculas
+            .AnyAsync(m => m.CursoId == id && m.UsuarioId == usuario.Id);
+
+        if (yaExiste)
+        {
+            TempData["Error"] = "Ya estás matriculado en este curso";
+            return RedirectToAction("Detalle", new { id });
+        }
+
+        var misCursos = await _context.Matriculas
+            .Where(m => m.UsuarioId == usuario.Id && m.Estado != EstadoMatricula.Cancelada)
+            .Include(m => m.Curso)
+            .ToListAsync();
+
+        bool conflicto = misCursos.Any(m =>
+            curso.HorarioInicio < m.Curso.HorarioFin &&
+            curso.HorarioFin > m.Curso.HorarioInicio);
+
+        if (conflicto)
+        {
+            TempData["Error"] = "Tienes conflicto de horario";
+            return RedirectToAction("Detalle", new { id });
+        }
+
+        var matricula = new Matricula
+        {
+            CursoId = id,
+            UsuarioId = usuario.Id,
+            FechaRegistro = DateTime.Now,
+            Estado = EstadoMatricula.Pendiente
+        };
+
+        _context.Matriculas.Add(matricula);
+        await _context.SaveChangesAsync();
+
+        TempData["Success"] = "Inscripción realizada correctamente";
+        return RedirectToAction("Detalle", new { id });
     }
 }
 

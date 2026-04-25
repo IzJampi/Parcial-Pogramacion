@@ -6,4 +6,17 @@
 <p><b>Créditos:</b> @Model.Creditos</p>
 <p><b>Horario:</b> @Model.HorarioInicio - @Model.HorarioFin</p>
 
-<a class="btn btn-primary">Inscribirse</a>
+<form asp-action="Inscribirse" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <button type="submit" class="btn btn-primary">Inscribirse</button>
+</form>
+
+@if (TempData["Error"] != null)
+{ <div style="color:red;">
+@TempData["Error"] </div>
+}
+
+@if (TempData["Success"] != null)
+{ <div style="color:green;">
+@TempData["Success"] </div>
+}
